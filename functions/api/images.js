@@ -1,13 +1,23 @@
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const requestedCount = Number.parseInt(url.searchParams.get("count") ?? "12", 10);
-  const requestedPage = Number.parseInt(url.searchParams.get("page") ?? "1", 10);
+  const requestedCount = Number.parseInt(
+    url.searchParams.get("count") ?? "12",
+    10,
+  );
+  const requestedPage = Number.parseInt(
+    url.searchParams.get("page") ?? "1",
+    10,
+  );
   const count =
-    Number.isInteger(requestedCount) && requestedCount >= 1 && requestedCount <= 50
+    Number.isInteger(requestedCount) &&
+    requestedCount >= 1 &&
+    requestedCount <= 50
       ? requestedCount
       : 12;
-  const page = 
-    Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 10 ? requestedPage : 1;
+  const page =
+    Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 10
+      ? requestedPage
+      : 1;
 
   const cacheKey = `pixabay-cats-${count}-${page}`;
 
@@ -37,6 +47,9 @@ export async function onRequestGet({ request, env }) {
 
     return Response.json(data);
   } catch {
-    return Response.json({ error: "Image search is temporarily unavailable" }, { status: 502 });
+    return Response.json(
+      { error: "Image search is temporarily unavailable" },
+      { status: 502 },
+    );
   }
 }
