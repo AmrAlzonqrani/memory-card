@@ -19,9 +19,7 @@ export async function onRequestGet({ request, env }) {
       ? requestedPage
       : 1;
 
-
   try {
-
     const pixabayUrl = new URL("https://pixabay.com/api/");
     pixabayUrl.searchParams.set("key", env.PIXABAY_API_KEY);
     pixabayUrl.searchParams.set("q", "cats");
@@ -48,7 +46,9 @@ export async function onRequestGet({ request, env }) {
     const data = await response.json();
 
     return Response.json(data);
-  } catch {
+  } catch (error) {
+    console.error("Image handler failed:", error);
+
     return Response.json(
       { error: "Image search is temporarily unavailable" },
       { status: 502 },
