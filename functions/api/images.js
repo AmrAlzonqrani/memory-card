@@ -19,13 +19,8 @@ export async function onRequestGet({ request, env }) {
       ? requestedPage
       : 1;
 
-  const cacheKey = `pixabay-cats-${count}-${page}`;
 
   try {
-    const cached = await env.IMAGES_CACHE.get(cacheKey);
-    if (cached) {
-      return Response.json(JSON.parse(cached));
-    }
 
     const pixabayUrl = new URL("https://pixabay.com/api/");
     pixabayUrl.searchParams.set("key", env.PIXABAY_API_KEY);
@@ -51,9 +46,6 @@ export async function onRequestGet({ request, env }) {
     }
 
     const data = await response.json();
-    await env.IMAGES_CACHE.put(cacheKey, JSON.stringify(data), {
-      expirationTtl: 86400,
-    });
 
     return Response.json(data);
   } catch {
