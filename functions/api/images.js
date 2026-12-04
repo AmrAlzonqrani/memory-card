@@ -36,7 +36,17 @@ export async function onRequestGet({ request, env }) {
     pixabayUrl.searchParams.set("page", String(page));
 
     const response = await fetch(pixabayUrl);
+
     if (!response.ok) {
+      const body = await response.text();
+
+      console.error("Pixabay request failed:", {
+        status: response.status,
+        remaining: response.headers.get("x-ratelimit-remaining"),
+        reset: response.headers.get("x-ratelimit-reset"),
+        body: body.slice(0, 500),
+      });
+
       return Response.json({ error: "Image search failed" }, { status: 502 });
     }
 
