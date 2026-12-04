@@ -1,0 +1,127 @@
+*,
+*::after,
+*::before {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+h1 {
+  line-height: 1;
+}
+
+:root {
+  --ff: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  --text-base: 1rem;
+  --text-m: 1.125rem;
+  --text-l: 1.6rem;
+  --text-l-heading: 2.5rem;
+  --text-xl-heading: 3rem;
+
+  --fw-normal: 400;
+  --fw-semibold: 600;
+  --fw-bold: 800;
+
+  --clr-text-primary: #f8f9fa;
+  --clr-accent: ;
+  --clr-bg-light: #495057;
+  --clr-bg: #212529;
+  --clr-primary: #ffba08;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 32px;
+  --gap: 16px;
+
+  --card-min-width: 250px;
+}
+
+body {
+  font-family: var(--ff);
+  background-color: var(--clr-bg);
+  color: var(--clr-text-primary);
+}
+
+.header {
+  padding: var(--space-3);
+  background-color: var(--clr-bg-light);
+
+  display: grid;
+  grid-template-areas:
+    "heading score"
+    "difficulty difficulty";
+  grid-template-columns: 1fr auto;
+  gap: var(--gap);
+  h1 {
+    grid-area: heading;
+    font-size: var(--text-xl-heading);
+    font-weight: var(--fw-bold);
+  }
+  .score {
+    grid-area: score;
+  }
+  .set-difficulty {
+    grid-area: difficulty;
+  }
+}
+
+.label {
+  font-size: var(--text-m);
+  font-weight: var(--fw-semibold);
+}
+
+select {
+  font-family: monospace;
+  padding: var(--space-1);
+  border-radius: 4px;
+}
+
+output {
+  font-size: var(--text-l);
+  color: var(--clr-primary);
+}
+
+.loading {
+  font-size: var(--text-l);
+  text-align: center;
+  margin-top: var(--space-4);
+}
+
+.game {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--card-min-width), 1fr));
+  align-content: center;
+  gap: var(--gap);
+
+  padding: var(--space-3);
+}
+
+.memory-card {
+  aspect-ratio: 1/1;
+  border: none;
+  background-color: var(--clr-bg-light);
+  cursor: pointer;
+  transition: transform 0.4s;
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.05);
+  }
+  img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    grid-template-areas:
+      "heading"
+      "difficulty"
+      "score";
+    h1 {
+      font-size: var(--text-l-heading);
+    }
+  }
+}
