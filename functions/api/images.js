@@ -38,9 +38,10 @@ export async function onRequestGet({ request, env }) {
         remaining: response.headers.get("x-ratelimit-remaining"),
         reset: response.headers.get("x-ratelimit-reset"),
         body: body.slice(0, 500),
+        response: response.headers,
       });
 
-      return Response.json({ error: "Image search failed" }, { status: 502 });
+      return Response.json();
     }
 
     const data = await response.json();
