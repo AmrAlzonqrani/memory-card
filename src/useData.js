@@ -1,39 +1,33 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 const ONE_HOUR = 60 * 60 * 1000;
 
-export function useData(count) {
-  const [result, setResult] = useState({ count: null, data: null });
-  const cachedData = useRef({});
+export function useData() {
+  const [data, setData] = useState(null);
+  const [updateTime, setUpdateTime] = useState(0);
 
   useEffect(() => {
-    const cached = cachedData.current[count];
+    if (data?.length > 0 && updateTime >= Date.now() - ONE_HOUR) return;
 
-    if (cached && cached.time >= Date.now() - ONE_HOUR) {
-      setResult({ count: count, data: cached.data });
-      return;
-    }
-
-    setResult({ count: null, data: null });
-
-    const page = Math.floor(Math.random() * 10) + 1;
-    const url = `/api/images?count=${count}&page=${page}`;
     let ignore = false;
-
-    fetch(url)
-      .then((response) => response.json())
+    fetch("/api/images")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
+      })
       .then((json) => {
         if (ignore) return;
-
-        setResult({ count: count, data: json.hits });
-        cachedData.current[count] = { time: Date.now(), data: json.hits };
+        setData(json.hits);
+        setUpdateTime(Date.now());
       })
       .catch((err) => {
-        if (!ignore) console.error("Failed to fetch images:", err);
+        if (!ignore) console.error("failed to fetch images:", err);
       });
 
     return () => (ignore = true);
-  }, [count]);
+  });
 
-  return result.count === count ? result.data : null;
+  return data;
 }

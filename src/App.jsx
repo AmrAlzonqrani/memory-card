@@ -9,12 +9,32 @@ const DIFFICULTIES = Object.freeze({
   hard: 16,
 });
 
+function pickRandomCards(data, count) {
+  const swaps = new Map();
+  const result = [];
+
+  for (let i = 0; i < count; i++) {
+    const remaining = data.length - i;
+    const index = Math.floor(Math.random() * remaining);
+    const pickedIndex = swaps.get(index) ?? index;
+
+    const lastIndex = remaining - 1;
+    const lastValue = swaps.get(lastIndex) ?? lastIndex;
+
+    swaps.set(index, lastValue);
+    result.push(data[pickedIndex]);
+  }
+
+  return result;
+}
+
 function App() {
-  const [difficulty, setDifficulty] = useState("easy");
+  const [difficulty, setDifficulty] = useState(DIFFICULTIES.easy);
   const [score, setScore] = useState(0);
   const [highestScore, setHighestScore] = useState({});
   const [selectedIds, setSelectedIds] = useState([]);
-  const data = useData(DIFFICULTIES[difficulty]);
+  const data = useData();
+  const cards = data ? pickRandomCards(data, difficulty) : null;
 
   function onDifficultyChange(e) {
     setDifficulty(e.target.value);
@@ -50,7 +70,7 @@ function App() {
           >
             {Array.from(Object.entries(DIFFICULTIES)).map((pair) => {
               return (
-                <option key={pair[0]} value={pair[0]}>
+                <option key={pair[0]} value={pair[1]}>
                   {pair[0]}
                 </option>
               );
@@ -68,8 +88,12 @@ function App() {
           </p>
         </div>
       </div>
-      {data ? (
-        <Game initialData={data} onCardClick={handleCardClick} />
+      {cards ? (
+        <Game
+          key={difficulty}
+          initialData={cards}
+          onCardClick={handleCardClick}
+        />
       ) : (
         <p className="loading">loading...</p>
       )}

@@ -1,19 +1,9 @@
-export async function onRequestGet({ request, env }) {
-  const url = new URL(request.url);
-  const requestedCount = Number.parseInt(url.searchParams.get("count") ?? "12", 10);
-  const requestedPage = Number.parseInt(url.searchParams.get("page") ?? "1", 10);
-  const count =
-    Number.isInteger(requestedCount) && requestedCount >= 1 && requestedCount <= 50
-      ? requestedCount
-      : 12;
-  const page = 
-    Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 10 ? requestedPage : 1;
-
-  const cacheKey = `pixabay-cats-${count}-${page}`;
+export async function onRequestGet({ env }) {
+  const CACHED_KEY = "cached-data";
 
   try {
-    const cached = await env.IMAGES_CACHE.get(cacheKey);
-    if (cached) {
+    const cached = await env.IMAGES_CACHE.get(CACHED_KEY);
+    if (cached?.hits?.length > 0) {
       return Response.json(JSON.parse(cached));
     }
 
@@ -22,8 +12,7 @@ export async function onRequestGet({ request, env }) {
     pixabayUrl.searchParams.set("q", "cats");
     pixabayUrl.searchParams.set("orientation", "horizontal");
     pixabayUrl.searchParams.set("image_type", "photo");
-    pixabayUrl.searchParams.set("per_page", String(count));
-    pixabayUrl.searchParams.set("page", String(page));
+    pixabayUrl.searchParams.set("per_page", String(160));
 
     const response = await fetch(pixabayUrl);
     if (!response.ok) {
@@ -31,12 +20,17 @@ export async function onRequestGet({ request, env }) {
     }
 
     const data = await response.json();
-    await env.IMAGES_CACHE.put(cacheKey, JSON.stringify(data), {
-      expirationTtl: 86400,
-    });
+    if (Array.isArray(data?.hits) && data.hits.length > 0) {
+      await env.IMAGES_CACHE.put(CACHED_KEY, JSON.stringify(data), {
+        expirationTtl: 86400,
+      });
+    }
 
     return Response.json(data);
   } catch {
-    return Response.json({ error: "Image search is temporarily unavailable" }, { status: 502 });
+    return Response.json(
+      { error: "Image search is temporarily unavailable" },
+      { status: 502 },
+    );
   }
 }

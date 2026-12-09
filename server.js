@@ -5,18 +5,14 @@ const app = express();
 const port = 3001;
 const searchTerm = "cats";
 
-app.get("/api/images", async (req, res) => {
-  const count = Number.parseInt(req.query.count ?? "12", 10);
-  const page = Number.parseInt(req.query.page ?? "1", 10);
-
+app.get("/api/images", async (_req, res) => {
   try {
     const url = new URL("https://pixabay.com/api/");
     url.searchParams.set("key", process.env.PIXABAY_API_KEY);
     url.searchParams.set("q", searchTerm);
     url.searchParams.set("orientation", "horizontal");
     url.searchParams.set("image_type", "photo");
-    url.searchParams.set("per_page", count);
-    url.searchParams.set("page", page);
+    url.searchParams.set("per_page", 160);
 
     const response = await fetch(url);
 
